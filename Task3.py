@@ -13,34 +13,56 @@ from sklearn.impute import SimpleImputer
 from sklearn.ensemble import RandomForestRegressor
 from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 
-df = pd.read_csv("car data.csv")
+df = pd.read_csv("used_cars.csv")
 
+print("First Five Records")
 print(df.head())
+
+print("\nDataset Information")
 print(df.info())
+
+print("\nMissing Values")
 print(df.isnull().sum())
 
 df = df.drop_duplicates()
-df = df.dropna(subset=["Selling_Price"])
-df = df[df["Selling_Price"] > 0]
+df = df.dropna(subset=["price_inr"])
+df = df[df["price_inr"] > 0]
 
+df = df.drop(columns=["car_id"])
+
+print("\nStatistical Summary")
 print(df.describe())
 
 plt.figure(figsize=(8, 5))
-sns.histplot(df["Selling_Price"], kde=True)
-plt.title("Car Price Distribution")
-plt.xlabel("Selling Price")
+sns.histplot(df["price_inr"], kde=True)
+plt.title("Used Car Price Distribution")
+plt.xlabel("Car Price (INR)")
+plt.ylabel("Frequency")
 plt.show()
 
 plt.figure(figsize=(8, 5))
-sns.scatterplot(data=df, x="Year", y="Selling_Price")
+sns.scatterplot(data=df, x="year", y="price_inr")
 plt.title("Car Price by Manufacturing Year")
+plt.xlabel("Manufacturing Year")
+plt.ylabel("Car Price (INR)")
 plt.show()
 
-X = df.drop("Selling_Price", axis=1)
-y = df["Selling_Price"]
+plt.figure(figsize=(8, 5))
+sns.boxplot(data=df, x="fuel", y="price_inr")
+plt.title("Car Price by Fuel Type")
+plt.xlabel("Fuel Type")
+plt.ylabel("Car Price (INR)")
+plt.xticks(rotation=30)
+plt.show()
+
+X = df.drop("price_inr", axis=1)
+y = df["price_inr"]
 
 numeric_cols = X.select_dtypes(include=np.number).columns.tolist()
-categorical_cols = X.select_dtypes(include=["object", "category", "bool"]).columns.tolist()
+
+categorical_cols = X.select_dtypes(
+    include=["object", "category", "bool"]
+).columns.tolist()
 
 numeric_transformer = Pipeline([
     ("imputer", SimpleImputer(strategy="median"))
@@ -85,8 +107,8 @@ print("R2 Score:", r2)
 
 plt.figure(figsize=(8, 5))
 plt.scatter(y_test, y_pred, alpha=0.6)
-plt.xlabel("Actual Selling Price")
-plt.ylabel("Predicted Selling Price")
+plt.xlabel("Actual Car Price (INR)")
+plt.ylabel("Predicted Car Price (INR)")
 plt.title("Actual vs Predicted Car Prices")
 plt.show()
 
